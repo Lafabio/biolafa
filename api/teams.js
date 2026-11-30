@@ -18,11 +18,22 @@ const os = require('os');
 const STORE_FILE = path.join(os.tmpdir(), 'biolafa_teams_store.json');
 const TABLE = 'biolafa_equipes';
 
+// Reserva embutida: o env var (se existir no Vercel) tem prioridade.
+// A chave publishable/anon é pública por natureza (também aparece no
+// SESIGERAL e no BioVorazes) — não é segredo.
+const FALLBACK_SUPABASE_URL = 'https://jjmjjlvpaxafxpebvrwb.supabase.co';
+const FALLBACK_SUPABASE_KEY =
+  'sb_publishable_B5LuMRBbudUuwdEkgH5Vkw_BOqHt6re';
+
 const SUPABASE_URL = String(
-  process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || ''
+  process.env.SUPABASE_URL ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    FALLBACK_SUPABASE_URL
 ).replace(/\/+$/, '');
 const SUPABASE_KEY = String(
-  process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
+  process.env.SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    FALLBACK_SUPABASE_KEY
 );
 
 function dbEnabled() {
