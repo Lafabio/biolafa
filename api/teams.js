@@ -172,12 +172,14 @@ module.exports = async (req, res) => {
         const rows = await db(`${TABLE}?select=*&order=atualizado_em.desc`);
         if (Array.isArray(rows)) {
           storage = 'supabase';
+          // O banco é a fonte de verdade: reconstruímos a lista a partir dele
+          // (mesclar manteria "fantasmas" de equipes excluídas em outro site).
+          const fresh = {};
           rows.forEach((row) => {
             const team = rowToTeam(row);
-            if (team && team.id) {
-              teamsStore[team.id] = { ...teamsStore[team.id], ...team };
-            }
+            if (team && team.id) fresh[team.id] = team;
           });
+          teamsStore = fresh;
           saveStore();
         }
       } catch (e) {
